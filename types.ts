@@ -11,7 +11,10 @@ export interface Player {
   name: string;
   avatar: string;
   maxUnlockedLevel: number;
-  // Removed stars
+  // XP System
+  xp: number;
+  trainerLevel: number;
+  
   scores: Record<number, number>; // Quiz High Scores
   matchTimes: Record<number, number>; // Match Best Times (ms)
   mistakes: number[]; // Array of Word IDs that were answered incorrectly
@@ -49,6 +52,7 @@ export type AppState =
   | 'LEVEL_SELECT' 
   | 'MODE_SELECT'
   | 'LEADERBOARD_VIEW'
+  | 'LEARNING'
   | 'BATTLE' 
   | 'MISTAKE_REVIEW'
   | 'VERSUS_SETUP' 
@@ -74,7 +78,9 @@ export interface VersusLeaderboardEntry {
 
 export interface BattleResult {
   status: 'WIN' | 'LOSE';
-  // Removed stars
   timeMs?: number;
   score?: number;
+  // XP Updates
+  xpGained?: number;
+  leveledUp?: boolean;
 }

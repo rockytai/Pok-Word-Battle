@@ -3,12 +3,14 @@ import React, { useState, useEffect } from 'react';
 import UserSelect from './features/UserSelect';
 import VersusSetup from './features/VersusSetup';
 import VersusGame from './features/VersusGame';
+import LearningPhase from './features/LearningPhase';
 import SinglePlayerBattle from './features/SinglePlayerBattle';
 import SinglePlayerMatch from './features/SinglePlayerMatch';
 import MistakeReview from './features/MistakeReview';
 import Card from './components/Card';
 import Button from './components/Button';
 import PlayerAvatar from './components/PlayerAvatar';
+import ProgressBar from './components/ProgressBar';
 import { Sword, Users, Home, ArrowLeft, ArrowRight, RefreshCcw, Lock, Puzzle, Trophy, Shield, Pokedex, Badge, VsSeeker } from './components/Icons';
 import { Player, AppState, VersusConfig, BattleResult, BattleMode } from './types';
 import { AVATARS, WORLDS, TOTAL_LEVELS } from './constants';
@@ -34,14 +36,17 @@ function App() {
   useEffect(() => {
       const savedPlayers = JSON.parse(localStorage.getItem('poke_players') || '[]');
       
-      // Migration: Ensure matchTimes exists
+      // Migration: Ensure matchTimes, xp, and trainerLevel exist
       const migratedPlayers = savedPlayers.map((p: any) => {
           return {
               ...p,
               scores: p.scores || {},
               matchTimes: p.matchTimes || {},
               mistakes: p.mistakes || [],
-              stars: undefined // Remove stars
+              // Default values for new XP system
+              xp: p.xp || 0,
+              trainerLevel: p.trainerLevel || 1,
+              stars: undefined 
           };
       });
 
@@ -61,7 +66,9 @@ function App() {
           maxUnlockedLevel: 1,
           scores: {},
           matchTimes: {},
-          mistakes: []
+          mistakes: [],
+          xp: 0,
+          trainerLevel: 1
       };
       const updatedPlayers = [...players, newPlayer];
       savePlayers(updatedPlayers);
@@ -70,32 +77,57 @@ function App() {
       AudioEngine.playSelect();
   };
 
-  const updatePlayerProgress = (pid: number, level: number, score: number, timeMs: number, mode: BattleMode) => {
+  // Helper to calculate XP needed for next level
+  // Formula: Level * 1000
+  const getNextLevelXp = (lvl: number) => lvl * 1000;
+
+  const updatePlayerProgress = (pid: number, level: number, score: number, timeMs: number, mode: BattleMode, xpGained: number) => {
       const updated = players.map(p => {
           if (p.id === pid) {
               const newScores = { ...(p.scores || {}) };
               const newMatchTimes = { ...(p.matchTimes || {}) };
               
+              // 1. Update Map Progress & Scores
               if (mode === 'QUIZ') {
                   if (!newScores[level] || score > newScores[level]) {
                       newScores[level] = score;
                   }
               } else if (mode === 'MATCH') {
-                  // Save if first time playing OR faster time
                   if (!newMatchTimes[level] || (timeMs > 0 && timeMs < newMatchTimes[level])) {
                       newMatchTimes[level] = timeMs;
                   }
               }
 
-              // Unlock next level simply by winning/completing
               const nextLevel = level + 1;
               const maxLvl = Math.max(p.maxUnlockedLevel, nextLevel);
               
+              // 2. Handle XP & Level Up
+              let currentXp = p.xp + xpGained;
+              let currentLvl = p.trainerLevel;
+              let xpToNext = getNextLevelXp(currentLvl);
+              let leveledUp = false;
+
+              // Check for level up (allow multiple levels if huge XP)
+              while (currentXp >= xpToNext) {
+                  currentXp -= xpToNext;
+                  currentLvl++;
+                  xpToNext = getNextLevelXp(currentLvl);
+                  leveledUp = true;
+              }
+
+              // Update Result State if leveled up
+              if (leveledUp) {
+                  setBattleResult(prev => prev ? { ...prev, leveledUp: true } : null);
+                  AudioEngine.playWin(); // Extra sound for level up
+              }
+
               return { 
                   ...p, 
                   scores: newScores,
                   matchTimes: newMatchTimes,
-                  maxUnlockedLevel: Math.min(maxLvl, TOTAL_LEVELS) 
+                  maxUnlockedLevel: Math.min(maxLvl, TOTAL_LEVELS),
+                  xp: currentXp,
+                  trainerLevel: currentLvl
               };
           }
           return p;
@@ -150,11 +182,10 @@ function App() {
       return Object.values(p.scores).reduce((acc, curr) => acc + curr, 0);
   };
 
-  // Helper to start game directly from Level Select
   const startBattle = (level: number, mode: BattleMode) => {
       setCurrentLevel(level);
       setBattleMode(mode);
-      setAppState('BATTLE');
+      setAppState('LEARNING'); 
       AudioEngine.playSelect();
   };
   
@@ -192,6 +223,7 @@ function App() {
   if (appState === 'MENU' && currentPlayer) {
       const totalScore = getTotalScore(currentPlayer);
       const mistakeCount = currentPlayer.mistakes?.length || 0;
+      const nextLevelXp = getNextLevelXp(currentPlayer.trainerLevel);
 
       return (
           <div className="h-[100dvh] bg-red-500 flex items-center justify-center p-4 bg-pattern-grid">
@@ -199,19 +231,18 @@ function App() {
                   <div className="mb-2 flex justify-center">
                       <PlayerAvatar avatar={currentPlayer.avatar} size="lg" className="border-4 border-yellow-400 shadow-xl" />
                   </div>
-                  <h1 className="text-3xl font-black text-gray-800 mb-2 font-mono">Hi, {currentPlayer.name}!</h1>
+                  <h1 className="text-3xl font-black text-gray-800 mb-0 font-mono">Hi, {currentPlayer.name}!</h1>
                   
-                  <div className="mb-6 relative group cursor-pointer hover:scale-105 transition-transform">
-                     <div className="absolute -inset-1 bg-yellow-400 rounded-lg blur opacity-75 group-hover:opacity-100 transition duration-200 animate-pulse"></div>
-                     <div className="relative bg-gray-900 rounded-lg p-2 border-2 border-yellow-500 flex flex-col items-center">
-                        <div className="text-yellow-400 font-bold text-xs uppercase tracking-[0.2em] mb-0">Total Score</div>
-                        <div className="flex items-center gap-2">
-                             <Trophy size={32} className="text-yellow-400" />
-                             <span className="font-black text-5xl text-white font-mono text-shadow-sm">
-                                 {totalScore.toLocaleString()}
-                             </span>
-                        </div>
-                     </div>
+                  {/* Trainer Level & XP Bar */}
+                  <div className="mb-6 px-4">
+                      <div className="flex justify-between items-end mb-1">
+                          <span className="font-bold font-mono text-sm text-gray-500">TRAINER LEVEL</span>
+                          <span className="font-black font-mono text-xl text-blue-600">LVL {currentPlayer.trainerLevel}</span>
+                      </div>
+                      <ProgressBar current={currentPlayer.xp} max={nextLevelXp} color="bg-blue-500" />
+                      <div className="text-right text-xs font-bold font-mono text-gray-400 mt-1">
+                          XP: {currentPlayer.xp} / {nextLevelXp}
+                      </div>
                   </div>
                   
                   <div className="space-y-3">
@@ -284,8 +315,9 @@ function App() {
 
   if (appState === 'WORLD_SELECT' && currentPlayer) {
       return (
-          <div className="h-[100dvh] bg-blue-800 flex flex-col bg-pattern-dots">
-              <div className="bg-blue-900 p-4 text-white flex items-center justify-between shadow-lg z-10 border-b-4 border-black">
+          <div className="h-[100dvh] bg-blue-800 flex flex-col relative">
+              <div className="absolute inset-0 bg-pattern-dots pointer-events-none"></div>
+              <div className="bg-blue-900 p-4 text-white flex items-center justify-between shadow-lg z-10 border-b-4 border-black relative">
                   <Button variant="secondary" onClick={() => navigate('MENU')} className="px-3"><Home size={20}/></Button>
                   <h2 className="text-xl font-bold uppercase truncate font-mono">Select Region</h2>
                   <div className="bg-black/30 px-3 py-1 rounded flex items-center gap-2 border border-white/20">
@@ -293,7 +325,7 @@ function App() {
                       <span className="font-mono font-bold">{currentPlayer.maxUnlockedLevel-1}/{TOTAL_LEVELS}</span>
                   </div>
               </div>
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 relative z-0">
                   {WORLDS.map(w => {
                       const startLvl = (w.id - 1) * 10 + 1;
                       const isUnlocked = currentPlayer.maxUnlockedLevel >= startLvl;
@@ -331,13 +363,14 @@ function App() {
       const levels = Array.from({length: 10}, (_, i) => startLvl + i);
 
       return (
-          <div className={`h-[100dvh] ${world.theme} flex flex-col bg-pattern-dots`}>
-              <div className="bg-black/30 p-4 text-white flex items-center justify-between backdrop-blur-md border-b-4 border-black">
+          <div className={`h-[100dvh] ${world.theme} flex flex-col relative`}>
+              <div className="absolute inset-0 bg-pattern-dots pointer-events-none"></div>
+              <div className="bg-black/30 p-4 text-white flex items-center justify-between backdrop-blur-md border-b-4 border-black relative z-10">
                   <Button variant="secondary" onClick={() => navigate('WORLD_SELECT')} className="px-3"><ArrowLeft/></Button>
                   <h2 className="text-xl font-bold uppercase truncate px-2 font-mono">{world.name}</h2>
                   <PlayerAvatar avatar={world.img} size="sm" className="border-white" />
               </div>
-              <div className="flex-1 overflow-y-auto p-4">
+              <div className="flex-1 overflow-y-auto p-4 relative z-0">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                       {levels.map(lvl => {
                           const isUnlocked = lvl <= currentPlayer.maxUnlockedLevel;
@@ -432,6 +465,19 @@ function App() {
               </div>
           </div>
       );
+  }
+
+  // Handle the new LEARNING state
+  if (appState === 'LEARNING' && currentLevel) {
+    return <LearningPhase 
+        level={currentLevel}
+        mode={battleMode}
+        onStart={() => {
+            AudioEngine.playSelect();
+            setAppState('BATTLE');
+        }}
+        onBack={() => setAppState('LEVEL_SELECT')}
+    />;
   }
 
   // Removed MODE_SELECT block as it is no longer used
@@ -581,10 +627,12 @@ function App() {
               currentPlayer={currentPlayer}
               highScore={highScore}
               onWin={(mistakes, score) => {
-                  updatePlayerProgress(currentPlayer.id, currentLevel, score, 0, 'QUIZ');
+                  const xp = score; // Quiz Mode: XP = Score
+                  setBattleResult({ status: 'WIN', score, xpGained: xp, leveledUp: false });
+                  setAppState('RESULT'); // Navigate first
+                  // Delay updates slightly to ensure state transition is clean, or just call directly
+                  updatePlayerProgress(currentPlayer.id, currentLevel, score, 0, 'QUIZ', xp);
                   saveScore(currentLevel, currentPlayer, 0, score, 'QUIZ');
-                  setBattleResult({ status: 'WIN', score });
-                  setAppState('RESULT');
               }}
               onLose={() => {
                   setBattleResult({ status: 'LOSE' });
@@ -603,10 +651,16 @@ function App() {
               currentPlayer={currentPlayer}
               bestTimeMs={bestTimeMs}
               onWin={(mistakes, timeMs) => {
-                  updatePlayerProgress(currentPlayer.id, currentLevel, 0, timeMs, 'MATCH'); 
-                  saveScore(currentLevel, currentPlayer, timeMs, 0, 'MATCH');
-                  setBattleResult({ status: 'WIN', timeMs });
+                  // Match Mode: Base 500 XP + Bonus for speed (faster than 60s)
+                  // Bonus = (60000 - timeMs) / 10. Max around 6000 extra.
+                  const baseXp = 500;
+                  const speedBonus = Math.max(0, Math.floor((60000 - timeMs) / 10));
+                  const xp = baseXp + speedBonus;
+                  
+                  setBattleResult({ status: 'WIN', timeMs, xpGained: xp, leveledUp: false });
                   setAppState('RESULT');
+                  updatePlayerProgress(currentPlayer.id, currentLevel, 0, timeMs, 'MATCH', xp); 
+                  saveScore(currentLevel, currentPlayer, timeMs, 0, 'MATCH');
               }}
               onLose={() => {
                   setBattleResult({ status: 'LOSE' });
@@ -624,17 +678,35 @@ function App() {
 
       return (
           <div className="h-[100dvh] bg-black/90 flex items-center justify-center p-4">
-              <Card className={`max-w-md w-full p-6 text-center ${isWin ? 'bg-yellow-50' : 'bg-gray-200'} flex flex-col max-h-[90vh] border-4 border-gray-800`}>
+              <Card className={`max-w-md w-full p-6 text-center ${isWin ? 'bg-yellow-50' : 'bg-gray-200'} flex flex-col max-h-[90vh] border-4 border-gray-800 relative overflow-hidden`}>
+                  
+                  {/* Level Up Overlay */}
+                  {battleResult.leveledUp && (
+                      <div className="absolute inset-0 bg-black/80 z-50 flex flex-col items-center justify-center animate-fadeIn pointer-events-none">
+                          <div className="text-6xl animate-bounce mb-4">🌟</div>
+                          <div className="text-5xl font-black text-yellow-400 font-mono tracking-widest roblox-text-shadow text-shadow-sm mb-2">LEVEL UP!</div>
+                          <div className="text-white font-mono font-bold text-2xl">TRAINER LVL {currentPlayer?.trainerLevel}</div>
+                      </div>
+                  )}
+
                   <div className="text-6xl mb-2 animate-bounce">{isWin ? '🏆' : '💀'}</div>
                   <h2 className="text-4xl font-black mb-1 uppercase text-shadow-sm font-mono">{isWin ? 'VICTORY!' : 'DEFEATED'}</h2>
                   
                   {isWin && (
                       <>
-                        
+                        {battleResult.xpGained !== undefined && (
+                             <div className="mb-2 bg-blue-100 border-2 border-blue-300 rounded-sm p-2 animate-pulse">
+                                <div className="text-xs font-bold text-blue-800">EXPERIENCE GAINED</div>
+                                <div className="text-3xl font-black font-mono text-blue-600 tracking-widest">
+                                    +{battleResult.xpGained} XP
+                                </div>
+                             </div>
+                        )}
+
                         {battleResult.score !== undefined && (
                              <div className="mb-4">
                                 <div className="text-sm font-bold text-gray-500">FINAL SCORE</div>
-                                <div className="text-7xl font-black font-mono text-yellow-600 tracking-widest drop-shadow-sm">
+                                <div className="text-6xl font-black font-mono text-yellow-600 tracking-widest drop-shadow-sm">
                                     {battleResult.score.toLocaleString()}
                                 </div>
                              </div>

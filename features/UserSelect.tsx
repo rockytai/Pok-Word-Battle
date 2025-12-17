@@ -40,7 +40,8 @@ const UserSelect: React.FC<UserSelectProps> = ({ players, onSelect, onCreate, av
                                   <button key={p.id} onClick={() => onSelect(p)} className="flex flex-col items-center p-3 bg-gray-100 rounded-sm border-2 border-black hover:bg-blue-100 transition-colors roblox-shadow active:translate-y-1 active:shadow-none">
                                       <PlayerAvatar avatar={p.avatar} size="md" />
                                       <span className="font-bold mt-2 truncate w-full text-center font-mono text-lg">{p.name}</span>
-                                      <span className="text-xs text-gray-500 font-bold font-mono">LVL {p.maxUnlockedLevel}</span>
+                                      <span className="text-xs text-blue-600 font-bold font-mono">TRAINER LVL {p.trainerLevel || 1}</span>
+                                      <span className="text-[10px] text-gray-500 font-bold font-mono">Map: {p.maxUnlockedLevel}</span>
                                   </button>
                               ))}
                           </div>

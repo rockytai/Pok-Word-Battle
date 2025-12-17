@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Card from '../components/Card';
 import Button from '../components/Button';
@@ -65,6 +64,8 @@ const VersusSetup: React.FC<VersusSetupProps> = ({ currentPlayer, onStart, onBac
                 scores: {},
                 matchTimes: {},
                 mistakes: [],
+                xp: 0,
+                trainerLevel: 1,
                 isComputer: opponentType === 'CPU'
             },
             words: words,
