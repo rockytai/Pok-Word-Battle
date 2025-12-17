@@ -75,9 +75,8 @@ const MistakeReview: React.FC<MistakeReviewProps> = ({ player, onRemoveMistake, 
             <div className="h-[100dvh] bg-green-600 flex items-center justify-center p-4">
                 <Card className="max-w-md w-full p-8 text-center bg-green-50">
                     <div className="text-6xl mb-4 animate-bounce">✨</div>
-                    <h2 className="text-3xl font-black mb-2 text-green-900">CONGRATULATIONS!</h2>
-                    <p className="text-xl font-bold text-gray-700 mb-8">No mistakes left in storage.</p>
-                    <p className="text-sm text-gray-500 font-mono mb-8">(All cleared!)</p>
+                    <h2 className="text-3xl font-black mb-2 text-green-900 font-mono">CONGRATULATIONS!</h2>
+                    <p className="text-xl font-bold text-gray-700 mb-8 font-mono">No mistakes left.</p>
                     <Button onClick={onExit} variant="success" className="w-full">Back</Button>
                 </Card>
             </div>
@@ -92,16 +91,16 @@ const MistakeReview: React.FC<MistakeReviewProps> = ({ player, onRemoveMistake, 
              <div className="w-full max-w-2xl flex justify-between items-center mb-6 text-white">
                  <Button variant="secondary" onClick={onExit} className="px-3 py-2 h-10 mb-0"><ArrowLeft/></Button>
                  <div className="flex flex-col items-center">
-                    <h2 className="text-2xl font-black uppercase tracking-widest text-yellow-400 roblox-text-shadow flex items-center gap-2">
+                    <h2 className="text-2xl font-black uppercase tracking-widest text-yellow-400 roblox-text-shadow flex items-center gap-2 font-mono">
                         <Shield size={24}/> Training
                     </h2>
-                    <span className="font-mono text-sm bg-black/30 px-2 rounded">Remaining: {mistakeWords.length} Questions</span>
+                    <span className="font-mono text-sm bg-black/30 px-2 rounded">Remaining: {mistakeWords.length}</span>
                  </div>
                  <div className="w-10"></div> {/* Spacer */}
              </div>
 
              {/* Flashcard Area */}
-             <Card className="max-w-lg w-full flex-1 flex flex-col mb-4 bg-white relative overflow-visible">
+             <Card className="max-w-lg w-full flex-1 flex flex-col mb-4 bg-white relative overflow-visible border-4 border-black">
                  
                  {/* Player Avatar Decoration */}
                  <div className="absolute -top-12 left-1/2 -translate-x-1/2">
@@ -109,19 +108,19 @@ const MistakeReview: React.FC<MistakeReviewProps> = ({ player, onRemoveMistake, 
                  </div>
 
                  {message && (
-                    <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-6 py-3 border-4 border-black text-2xl font-black rotate-[-5deg] shadow-xl whitespace-nowrap animate-bounce ${anim === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
+                    <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-6 py-3 border-4 border-black text-2xl font-black rotate-[-5deg] shadow-xl whitespace-nowrap animate-bounce font-mono ${anim === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
                         {message}
                     </div>
                  )}
 
                  <div className="mt-12 flex-1 flex flex-col justify-center items-center p-4">
-                     <h3 className="text-gray-500 font-bold uppercase tracking-widest text-xs mb-2">Translate This Word</h3>
+                     <h3 className="text-gray-500 font-bold uppercase tracking-widest text-xs mb-2 font-mono">Translate This Word</h3>
                      
-                     <div className="flex items-center gap-4 mb-8">
-                         <h1 className="text-5xl md:text-7xl font-black text-center text-stone-800">{currentWord.word}</h1>
+                     <div className="flex items-center gap-4 mb-8 bg-gray-100 p-4 border-2 border-black rounded-sm w-full justify-center">
+                         <h1 className="text-4xl md:text-6xl font-black text-center text-stone-800 font-mono tracking-wider">{currentWord.word}</h1>
                          <button 
                             onClick={() => AudioEngine.speak(currentWord.word)} 
-                            className="bg-blue-100 p-2 rounded-full border-2 border-blue-300 hover:bg-blue-200 active:scale-95 transition-transform"
+                            className="bg-blue-100 p-2 rounded-sm border-2 border-black hover:bg-blue-200 active:scale-95 transition-transform"
                          >
                              <Volume2 size={24} className="text-blue-600"/>
                          </button>
@@ -132,7 +131,7 @@ const MistakeReview: React.FC<MistakeReviewProps> = ({ player, onRemoveMistake, 
                              <button
                                 key={i}
                                 onClick={() => handleAnswer(opt)}
-                                className="w-full py-4 bg-gray-100 hover:bg-yellow-100 border-b-4 border-gray-300 hover:border-yellow-400 rounded-sm font-bold text-xl md:text-2xl text-gray-800 transition-all active:translate-y-1 active:border-b-0"
+                                className="w-full py-4 bg-white hover:bg-yellow-100 border-2 border-black border-b-4 hover:border-yellow-600 rounded-sm font-bold text-xl md:text-2xl text-gray-800 transition-all active:translate-y-1 active:border-b-2 font-mono uppercase"
                              >
                                  {opt.meaning}
                              </button>
@@ -140,10 +139,6 @@ const MistakeReview: React.FC<MistakeReviewProps> = ({ player, onRemoveMistake, 
                      </div>
                  </div>
              </Card>
-             
-             <div className="text-white/50 text-xs font-mono mt-2">
-                 Answer correctly to remove from list.
-             </div>
         </div>
     );
 };

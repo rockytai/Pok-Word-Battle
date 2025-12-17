@@ -112,7 +112,7 @@ const DICTIONARY: Record<string, string> = {
     "tree": "树", "flower": "花", "animal": "动物", "dog": "狗", "cat": "猫", "bird": "鸟", "fish": "鱼", "farm": "农场", "zoo": "动物园", "park": "公园",
     "road": "路", "car": "车", "bus": "巴士", "bike": "自行车", "train": "火车", "stop": "停", "finish": "完成", "win": "赢", "lose": "输", "share": "分享",
     "wait": "等", "ready": "准备好", "busy": "忙", "tired": "累", "hungry": "饿", "full": "饱/满", "sick": "生病", "better": "更好", "best": "最好", "worse": "更差",
-    "worst": "最差", "answer": "答案", "question": "问题", "idea": "主意", "story": "故事", "picture": "图片", "color": "颜色", "red": "红", "blue": "蓝", "green": "绿",
+    "worst": "最差", "answer": "答案", "question": "问题", "idea": "故事", "story": "故事", "picture": "图片", "color": "颜色", "red": "红", "blue": "蓝", "green": "绿",
     "yellow": "黄", "black": "黑", "white": "白", "number": "数字", "many": "很多", "much": "很多", "more": "更多", "less": "更少", "enough": "足够", "again": "再一次",
     "always": "总是", "never": "从不", "sometimes": "有时", "often": "经常", "together": "一起", "alone": "独自", "different": "不同", "important": "重要", "sure": "确定", "maybe": "也许",
     "really": "真的", "please": "请", "thank": "谢谢", "sorry": "对不起", "hello": "你好", "goodbye": "再见", "yes": "是", "okay": "好的", "listen": "听", "watch": "看/手表",

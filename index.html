@@ -10,12 +10,16 @@
       @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
       
       body {
-        font-family: Arial, sans-serif;
+        font-family: 'VT323', monospace;
         overscroll-behavior: none;
-        background-color: #2a2a2a;
+        background-color: #202020; /* Dark gray backing like a powered-off screen */
       }
 
-      /* Pokémon/Gameboy Aesthetic */
+      /* Pokémon/Gameboy Aesthetic Global Classes */
+      .font-mono {
+        font-family: 'VT323', monospace;
+      }
+
       .poke-border {
         box-shadow: 
           -4px 0 0 0 black,
@@ -24,33 +28,70 @@
           0 4px 0 0 black;
       }
       
-      .poke-shadow {
-        box-shadow: 4px 4px 0px 0px rgba(0,0,0,0.5);
+      .roblox-shadow {
+         box-shadow: 4px 4px 0px 0px rgba(0,0,0,0.5);
+      }
+      
+      .roblox-text-shadow {
+        text-shadow: 2px 2px 0px #000;
       }
 
       .text-shadow-sm {
         text-shadow: 1px 1px 0px #000;
       }
-      
-      .text-shadow-md {
-        text-shadow: 2px 2px 0px #000;
+
+      /* Background Patterns */
+      .bg-pattern-dots {
+        background-image: radial-gradient(#000000 20%, transparent 20%);
+        background-position: 0 0;
+        background-size: 8px 8px;
+        opacity: 0.1;
+      }
+
+      .bg-pattern-grid {
+        background-image: 
+          linear-gradient(#000 1px, transparent 1px),
+          linear-gradient(90deg, #000 1px, transparent 1px);
+        background-size: 20px 20px;
+        background-position: center center;
+      }
+
+      .bg-pattern-pokeball {
+         background-color: #ef4444;
+         background-image: radial-gradient(circle at 50% 50%, #fff 10%, transparent 10%), radial-gradient(circle at 50% 50%, #000 15%, transparent 15%);
+         background-size: 100px 100px;
       }
 
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-      .animate-fadeIn { animation: fadeIn 1s ease-out; }
+      .animate-fadeIn { animation: fadeIn 0.5s ease-out; }
       
       @keyframes shake {
         0%, 100% { transform: translateX(0); }
-        25% { transform: translateX(-5px); }
-        75% { transform: translateX(5px); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
       }
-      .animate-shake { animation: shake 0.4s ease-in-out; }
+      .animate-shake { animation: shake 0.3s ease-in-out; }
       
       @keyframes bounce-slow {
         0%, 100% { transform: translateY(0); }
         50% { transform: translateY(-10px); }
       }
       .animate-bounce-slow { animation: bounce-slow 2s infinite; }
+
+      /* Hide Scrollbar but keep functionality */
+      .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+      }
+      .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+      }
+      
+      /* Move Up Animation for floating text */
+      @keyframes moveUp {
+          0% { opacity: 1; transform: translateY(0) translateX(-50%); }
+          100% { opacity: 0; transform: translateY(-40px) translateX(-50%); }
+      }
     </style>
   <script type="importmap">
 {

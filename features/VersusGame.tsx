@@ -22,11 +22,11 @@ const OPTION_THEMES = [
 ];
 
 const NameTag = ({ name, score }: { name: string, score: number }) => (
-    <div className="flex flex-col items-start w-full">
-        <span className="text-white font-black text-xl md:text-2xl tracking-wide roblox-text-shadow leading-none filter drop-shadow-md truncate max-w-full">
+    <div className="flex flex-col items-start w-full bg-black/40 p-1 rounded-sm border border-white/20">
+        <span className="text-white font-black text-lg md:text-xl tracking-wide leading-none truncate max-w-full font-mono uppercase">
             {name}
         </span>
-        <div className="bg-black/50 px-2 rounded-sm text-yellow-300 font-mono font-bold text-sm md:text-base border border-white/20">
+        <div className="text-yellow-300 font-mono font-bold text-sm">
             SCORE: {score}
         </div>
     </div>
@@ -205,18 +205,18 @@ const VersusGame: React.FC<VersusGameProps> = ({ config, onExit, onGameOver }) =
     const isComputer = versusState.p2.isComputer;
 
     return (
-        <div className="h-[100dvh] w-full flex flex-col bg-gray-800 overflow-hidden relative">
+        <div className="h-[100dvh] w-full flex flex-col bg-gray-900 overflow-hidden relative">
             {roundResult && (
                 <div className="absolute inset-0 z-50 flex items-center justify-center pointer-events-none">
-                    <div className="bg-yellow-400 text-black px-8 py-4 rounded-sm font-black text-3xl animate-bounce border-4 border-black text-center roblox-shadow">
+                    <div className="bg-yellow-400 text-black px-8 py-4 border-4 border-black font-black text-3xl animate-bounce text-center roblox-shadow font-mono">
                         {roundResult}
                     </div>
                 </div>
             )}
 
             {/* PLAYER 2 AREA */}
-            <div className={`flex-1 bg-red-200 flex flex-col relative rotate-180 border-t-8 border-gray-900 ${isComputer ? 'pointer-events-none' : ''}`}>
-                 <div className="flex justify-between items-start p-2 bg-red-400 border-b-4 border-red-600 h-20 md:h-24">
+            <div className={`flex-1 bg-red-800 flex flex-col relative rotate-180 border-t-8 border-black ${isComputer ? 'pointer-events-none' : ''}`}>
+                 <div className="flex justify-between items-start p-2 h-20 md:h-24">
                     <div className="flex items-center gap-2 w-full">
                          <PlayerAvatar avatar={versusState.p2.avatar} size="sm" />
                          <NameTag name={versusState.p2.name} score={versusState.p2.score || 0} />
@@ -225,7 +225,7 @@ const VersusGame: React.FC<VersusGameProps> = ({ config, onExit, onGameOver }) =
                  
                  <div className="flex-1 flex flex-col justify-center p-2">
                      <div className="flex-1 flex items-center justify-center">
-                        <div className="text-7xl md:text-9xl font-black text-gray-900 font-mono text-center leading-none roblox-text-shadow text-white truncate max-w-full">
+                        <div className="text-5xl md:text-7xl font-black font-mono text-center leading-none text-white truncate max-w-full drop-shadow-md">
                             {currentWord.word}
                         </div>
                      </div>
@@ -236,7 +236,7 @@ const VersusGame: React.FC<VersusGameProps> = ({ config, onExit, onGameOver }) =
                                  <button 
                                      key={i} 
                                      onClick={() => handleAnswer('p2', opt)} 
-                                     className={`${theme.bg} ${theme.text} ${theme.border} border-b-8 rounded-sm font-bold roblox-shadow active:scale-95 text-3xl md:text-5xl flex items-center justify-center active:border-b-4 active:translate-y-1 transition-all h-full w-full p-2 leading-none break-words text-center`}
+                                     className={`${theme.bg} ${theme.text} ${theme.border} border-b-8 rounded-sm font-bold active:scale-95 text-xl md:text-3xl flex items-center justify-center active:border-b-4 active:translate-y-1 transition-all h-full w-full p-2 leading-none break-words text-center font-mono uppercase`}
                                  >
                                      {opt.meaning}
                                  </button>
@@ -247,8 +247,8 @@ const VersusGame: React.FC<VersusGameProps> = ({ config, onExit, onGameOver }) =
             </div>
 
             {/* CENTER INFO BAR */}
-            <div className="h-10 md:h-12 bg-gray-900 z-10 flex items-center justify-between px-2 border-y-4 border-black text-white font-mono font-bold shrink-0">
-                <Button variant="secondary" onClick={onExit} className="px-2 py-0 text-xs mb-0 h-8 w-10 flex items-center justify-center min-w-[32px] shrink-0">
+            <div className="h-10 md:h-12 bg-black z-10 flex items-center justify-between px-2 text-white font-mono font-bold shrink-0">
+                <Button variant="secondary" onClick={onExit} className="px-2 py-0 text-xs mb-0 h-8 w-10 flex items-center justify-center min-w-[32px] shrink-0 border-white text-black">
                     <ArrowLeft size={16}/>
                 </Button>
 
@@ -262,14 +262,14 @@ const VersusGame: React.FC<VersusGameProps> = ({ config, onExit, onGameOver }) =
                             </span>
                         )}
                     </div>
-                    <div className="bg-white text-black px-2 rounded-sm text-xs font-black border-2 border-black tracking-widest hidden sm:block">VS</div>
+                    <div className="bg-white text-black px-2 rounded-sm text-xs font-black border-2 border-white tracking-widest hidden sm:block">VS</div>
                     <div className="text-xs md:text-sm whitespace-nowrap">LVL {config.words[0]?.level || '?'}</div>
                 </div>
             </div>
 
             {/* PLAYER 1 AREA */}
-            <div className="flex-1 bg-blue-200 flex flex-col relative">
-                <div className="flex justify-between items-start p-2 bg-blue-400 border-b-4 border-blue-600 h-20 md:h-24">
+            <div className="flex-1 bg-blue-800 flex flex-col relative">
+                <div className="flex justify-between items-start p-2 h-20 md:h-24">
                     <div className="flex items-center gap-2 w-full">
                         <PlayerAvatar avatar={versusState.p1.avatar} size="sm" />
                         <NameTag name={versusState.p1.name} score={versusState.p1.score || 0} />
@@ -278,7 +278,7 @@ const VersusGame: React.FC<VersusGameProps> = ({ config, onExit, onGameOver }) =
                  
                  <div className="flex-1 flex flex-col justify-center p-2">
                      <div className="flex-1 flex items-center justify-center">
-                        <div className="text-7xl md:text-9xl font-black text-gray-900 font-mono text-center leading-none roblox-text-shadow text-white truncate max-w-full">
+                        <div className="text-5xl md:text-7xl font-black font-mono text-center leading-none text-white truncate max-w-full drop-shadow-md">
                             {currentWord.word}
                         </div>
                      </div>
@@ -289,7 +289,7 @@ const VersusGame: React.FC<VersusGameProps> = ({ config, onExit, onGameOver }) =
                                  <button 
                                      key={i} 
                                      onClick={() => handleAnswer('p1', opt)} 
-                                     className={`${theme.bg} ${theme.text} ${theme.border} border-b-8 rounded-sm font-bold roblox-shadow active:scale-95 text-3xl md:text-5xl flex items-center justify-center active:border-b-4 active:translate-y-1 transition-all h-full w-full p-2 leading-none break-words text-center`}
+                                     className={`${theme.bg} ${theme.text} ${theme.border} border-b-8 rounded-sm font-bold active:scale-95 text-xl md:text-3xl flex items-center justify-center active:border-b-4 active:translate-y-1 transition-all h-full w-full p-2 leading-none break-words text-center font-mono uppercase`}
                                  >
                                      {opt.meaning}
                                  </button>

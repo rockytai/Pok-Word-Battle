@@ -9,10 +9,11 @@ import MistakeReview from './features/MistakeReview';
 import Card from './components/Card';
 import Button from './components/Button';
 import PlayerAvatar from './components/PlayerAvatar';
-import { Sword, Users, Home, ArrowLeft, ArrowRight, RefreshCcw, Lock, Puzzle, Trophy, Shield } from './components/Icons';
+import { Sword, Users, Home, ArrowLeft, ArrowRight, RefreshCcw, Lock, Puzzle, Trophy, Shield, Pokedex, Badge, VsSeeker } from './components/Icons';
 import { Player, AppState, VersusConfig, BattleResult, BattleMode } from './types';
 import { AVATARS, WORLDS, TOTAL_LEVELS } from './constants';
 import { saveScore, getLeaderboard, formatTime, saveVersusWin, getVersusLeaderboard } from './utils/leaderboard';
+import { AudioEngine } from './utils/audio';
 
 function App() {
   const [appState, setAppState] = useState<AppState>('SPLASH'); 
@@ -66,6 +67,7 @@ function App() {
       savePlayers(updatedPlayers);
       setCurrentPlayer(newPlayer);
       setAppState('MENU');
+      AudioEngine.playSelect();
   };
 
   const updatePlayerProgress = (pid: number, level: number, score: number, timeMs: number, mode: BattleMode) => {
@@ -140,6 +142,7 @@ function App() {
       setPlayers([]);
       setCurrentPlayer(null);
       if (appState !== 'USER_SELECT') setAppState('USER_SELECT');
+      AudioEngine.playFail();
   };
 
   const getTotalScore = (p: Player) => {
@@ -152,17 +155,24 @@ function App() {
       setCurrentLevel(level);
       setBattleMode(mode);
       setAppState('BATTLE');
+      AudioEngine.playSelect();
   };
+  
+  const navigate = (state: AppState) => {
+      AudioEngine.playSelect();
+      setAppState(state);
+  }
 
   if (appState === 'SPLASH') {
       return (
-          <div className="h-[100dvh] w-full bg-red-600 flex flex-col items-center justify-center animate-fadeIn select-none overflow-hidden cursor-pointer" onClick={() => setAppState('USER_SELECT')}>
+          <div className="h-[100dvh] w-full bg-red-600 flex flex-col items-center justify-center animate-fadeIn select-none overflow-hidden cursor-pointer relative bg-pattern-grid" onClick={() => navigate('USER_SELECT')}>
+              <div className="absolute inset-0 bg-pattern-dots pointer-events-none"></div>
               {/* Pokeball Graphic */}
               <div className="w-40 h-40 bg-white rounded-full border-[12px] border-black flex items-center justify-center mb-8 relative overflow-hidden animate-bounce-slow">
                   <div className="absolute top-0 left-0 right-0 h-1/2 bg-red-600 border-b-[12px] border-black"></div>
                   <div className="w-12 h-12 bg-white rounded-full border-[6px] border-black z-10"></div>
               </div>
-              <h1 className="text-4xl md:text-6xl font-black text-white uppercase tracking-widest text-shadow-md mb-2 text-center px-4 leading-none font-mono">PokéWord Battle</h1>
+              <h1 className="text-4xl md:text-6xl font-black text-white uppercase tracking-widest text-shadow-sm mb-2 text-center px-4 leading-none font-mono">PokéWord Battle</h1>
               <div className="text-yellow-300 font-bold uppercase tracking-wide text-xl md:text-2xl mb-12 bg-black/40 px-6 py-2 rounded-full backdrop-blur-sm">English Edition</div>
               <div className="animate-pulse text-black font-black text-xl md:text-2xl tracking-widest bg-white px-8 py-4 rounded-lg border-4 border-black shadow-lg">Tap to Start</div>
           </div>
@@ -173,7 +183,7 @@ function App() {
       return <UserSelect 
           players={players} 
           avatars={AVATARS} 
-          onSelect={(p) => { setCurrentPlayer(p); setAppState('MENU'); }} 
+          onSelect={(p) => { setCurrentPlayer(p); navigate('MENU'); }} 
           onCreate={createPlayer} 
           onReset={handleResetGame}
       />;
@@ -184,7 +194,7 @@ function App() {
       const mistakeCount = currentPlayer.mistakes?.length || 0;
 
       return (
-          <div className="h-[100dvh] bg-red-500 flex items-center justify-center p-4">
+          <div className="h-[100dvh] bg-red-500 flex items-center justify-center p-4 bg-pattern-grid">
               <Card className="max-w-md w-full p-8 text-center bg-white border-[6px] border-double border-gray-800">
                   <div className="mb-2 flex justify-center">
                       <PlayerAvatar avatar={currentPlayer.avatar} size="lg" className="border-4 border-yellow-400 shadow-xl" />
@@ -194,7 +204,7 @@ function App() {
                   <div className="mb-6 relative group cursor-pointer hover:scale-105 transition-transform">
                      <div className="absolute -inset-1 bg-yellow-400 rounded-lg blur opacity-75 group-hover:opacity-100 transition duration-200 animate-pulse"></div>
                      <div className="relative bg-gray-900 rounded-lg p-2 border-2 border-yellow-500 flex flex-col items-center">
-                        <div className="text-yellow-400 font-bold text-xs uppercase tracking-[0.2em] mb-0">Total Quiz Score</div>
+                        <div className="text-yellow-400 font-bold text-xs uppercase tracking-[0.2em] mb-0">Total Score</div>
                         <div className="flex items-center gap-2">
                              <Trophy size={32} className="text-yellow-400" />
                              <span className="font-black text-5xl text-white font-mono text-shadow-sm">
@@ -205,18 +215,18 @@ function App() {
                   </div>
                   
                   <div className="space-y-3">
-                      <Button onClick={() => setAppState('WORLD_SELECT')} className="w-full text-xl py-3 shadow-xl border-2">
+                      <Button onClick={() => navigate('WORLD_SELECT')} className="w-full text-xl py-3 shadow-xl border-2">
                           <Sword size={24} /> Adventure
                       </Button>
                       
                       <div className="relative">
                           <Button 
-                            onClick={() => setAppState('MISTAKE_REVIEW')} 
+                            onClick={() => navigate('MISTAKE_REVIEW')} 
                             variant="success" 
                             className="w-full text-xl py-3 shadow-xl border-2"
                             disabled={mistakeCount === 0}
                           >
-                             <Shield size={24} /> Mistake Book
+                             <Pokedex size={24} /> Pokedex Review
                           </Button>
                           {mistakeCount > 0 && (
                              <div className="absolute -top-2 -right-2 bg-red-600 text-white font-black rounded-full w-8 h-8 flex items-center justify-center border-2 border-white animate-bounce">
@@ -225,16 +235,16 @@ function App() {
                           )}
                       </div>
 
-                      <Button onClick={() => setAppState('VERSUS_SETUP')} variant="danger" className="w-full text-xl py-3 shadow-xl border-2">
-                          <Users size={24} /> Versus
+                      <Button onClick={() => navigate('VERSUS_SETUP')} variant="danger" className="w-full text-xl py-3 shadow-xl border-2">
+                          <VsSeeker size={24} /> Link Battle
                       </Button>
                       
-                      <Button onClick={() => { setCurrentLevel(1); setLbTab('SINGLE'); setLbSubTab('QUIZ'); setAppState('LEADERBOARD_VIEW'); }} variant="info" className="w-full text-xl py-3 shadow-xl border-2">
-                          <Trophy size={24} /> Leaderboard
+                      <Button onClick={() => { setCurrentLevel(1); setLbTab('SINGLE'); setLbSubTab('QUIZ'); navigate('LEADERBOARD_VIEW'); }} variant="info" className="w-full text-xl py-3 shadow-xl border-2">
+                          <Badge size={24} /> Hall of Fame
                       </Button>
 
-                      <Button onClick={() => { setCurrentPlayer(null); setAppState('USER_SELECT'); }} variant="secondary" className="w-full border-2">
-                          Switch Player
+                      <Button onClick={() => { setCurrentPlayer(null); navigate('USER_SELECT'); }} variant="secondary" className="w-full border-2">
+                          Switch Save
                       </Button>
                   </div>
               </Card>
@@ -247,7 +257,7 @@ function App() {
           <MistakeReview 
             player={currentPlayer}
             onRemoveMistake={removeMistake}
-            onExit={() => setAppState('MENU')}
+            onExit={() => navigate('MENU')}
           />
       );
   }
@@ -256,10 +266,10 @@ function App() {
       return <VersusSetup 
           currentPlayer={currentPlayer} 
           avatars={AVATARS}
-          onBack={() => setAppState('MENU')}
+          onBack={() => navigate('MENU')}
           onStart={(config) => {
               setVersusConfig(config);
-              setAppState('VERSUS_GAME');
+              navigate('VERSUS_GAME');
           }}
       />;
   }
@@ -267,19 +277,19 @@ function App() {
   if (appState === 'VERSUS_GAME' && versusConfig) {
       return <VersusGame 
           config={versusConfig} 
-          onExit={() => setAppState('MENU')}
+          onExit={() => navigate('MENU')}
           onGameOver={(winner) => saveVersusWin(winner)}
       />;
   }
 
   if (appState === 'WORLD_SELECT' && currentPlayer) {
       return (
-          <div className="h-[100dvh] bg-blue-800 flex flex-col">
+          <div className="h-[100dvh] bg-blue-800 flex flex-col bg-pattern-dots">
               <div className="bg-blue-900 p-4 text-white flex items-center justify-between shadow-lg z-10 border-b-4 border-black">
-                  <Button variant="secondary" onClick={() => setAppState('MENU')} className="px-3"><Home size={20}/></Button>
+                  <Button variant="secondary" onClick={() => navigate('MENU')} className="px-3"><Home size={20}/></Button>
                   <h2 className="text-xl font-bold uppercase truncate font-mono">Select Region</h2>
                   <div className="bg-black/30 px-3 py-1 rounded flex items-center gap-2 border border-white/20">
-                      <Trophy className="text-yellow-400" size={16}/>
+                      <Badge className="text-yellow-400" size={16}/>
                       <span className="font-mono font-bold">{currentPlayer.maxUnlockedLevel-1}/{TOTAL_LEVELS}</span>
                   </div>
               </div>
@@ -290,7 +300,7 @@ function App() {
                       return (
                           <button 
                               key={w.id} 
-                              onClick={() => { if(isUnlocked) { setSelectedWorld(w.id); setAppState('LEVEL_SELECT'); } }}
+                              onClick={() => { if(isUnlocked) { setSelectedWorld(w.id); navigate('LEVEL_SELECT'); } }}
                               disabled={!isUnlocked}
                               className={`w-full relative rounded-lg overflow-hidden shadow-lg border-4 text-left transition-transform active:scale-95 ${isUnlocked ? 'border-gray-800' : 'bg-gray-600 border-gray-800 grayscale opacity-80'}`}
                           >
@@ -321,9 +331,9 @@ function App() {
       const levels = Array.from({length: 10}, (_, i) => startLvl + i);
 
       return (
-          <div className={`h-[100dvh] ${world.theme} flex flex-col`}>
+          <div className={`h-[100dvh] ${world.theme} flex flex-col bg-pattern-dots`}>
               <div className="bg-black/30 p-4 text-white flex items-center justify-between backdrop-blur-md border-b-4 border-black">
-                  <Button variant="secondary" onClick={() => setAppState('WORLD_SELECT')} className="px-3"><ArrowLeft/></Button>
+                  <Button variant="secondary" onClick={() => navigate('WORLD_SELECT')} className="px-3"><ArrowLeft/></Button>
                   <h2 className="text-xl font-bold uppercase truncate px-2 font-mono">{world.name}</h2>
                   <PlayerAvatar avatar={world.img} size="sm" className="border-white" />
               </div>
@@ -377,7 +387,7 @@ function App() {
                                                    </div>
                                               </div>
                                           ) : (
-                                              <div className="opacity-30"><Trophy size={32} className="text-yellow-700"/></div>
+                                              <div className="opacity-30"><Badge size={32} className="text-yellow-700"/></div>
                                           )}
                                       </button>
 
@@ -403,7 +413,7 @@ function App() {
                                                    </div>
                                               </div>
                                           ) : (
-                                               <div className="opacity-30"><Trophy size={32} className="text-blue-700"/></div>
+                                               <div className="opacity-30"><Badge size={32} className="text-blue-700"/></div>
                                           )}
                                       </button>
                                   </div>
@@ -435,7 +445,7 @@ function App() {
                <Card className="max-w-md w-full p-4 text-center bg-white flex flex-col max-h-[95vh] border-4 border-gray-800">
                     <div className="flex items-center justify-between border-b-4 border-gray-800 pb-2 mb-2">
                         <button 
-                            onClick={() => setCurrentLevel(Math.max(1, currentLevel - 1))}
+                            onClick={() => { AudioEngine.playSelect(); setCurrentLevel(Math.max(1, currentLevel - 1)) }}
                             disabled={currentLevel <= 1 || lbTab === 'VERSUS'}
                             className={`p-2 ${lbTab === 'VERSUS' ? 'opacity-0' : 'disabled:opacity-30'}`}
                         >
@@ -443,13 +453,13 @@ function App() {
                         </button>
                         <div className="flex flex-col items-center">
                             <h2 className="text-xl font-black uppercase flex items-center gap-2 font-mono">
-                                <Trophy className="text-yellow-500" />
-                                Rankings
+                                <Badge className="text-yellow-500" />
+                                Hall of Fame
                             </h2>
-                            <p className="font-bold text-gray-500 text-sm">{lbTab === 'SINGLE' ? `Level ${currentLevel}` : 'Versus Mode'}</p>
+                            <p className="font-bold text-gray-500 text-sm">{lbTab === 'SINGLE' ? `Level ${currentLevel}` : 'Link Battle'}</p>
                         </div>
                         <button 
-                            onClick={() => setCurrentLevel(Math.min(TOTAL_LEVELS, currentLevel + 1))}
+                            onClick={() => { AudioEngine.playSelect(); setCurrentLevel(Math.min(TOTAL_LEVELS, currentLevel + 1)) }}
                             disabled={currentLevel >= TOTAL_LEVELS || lbTab === 'VERSUS'}
                             className={`p-2 ${lbTab === 'VERSUS' ? 'opacity-0' : 'disabled:opacity-30'}`}
                         >
@@ -554,7 +564,7 @@ function App() {
                         )}
                     </div>
 
-                    <Button onClick={() => appState === 'MENU' ? setAppState('MENU') : setAppState('LEVEL_SELECT')} variant="secondary" className="w-full">
+                    <Button onClick={() => navigate(appState === 'MENU' ? 'MENU' : 'LEVEL_SELECT')} variant="secondary" className="w-full">
                         Close
                     </Button>
                </Card>
@@ -580,7 +590,7 @@ function App() {
                   setBattleResult({ status: 'LOSE' });
                   setAppState('RESULT');
               }}
-              onExit={() => setAppState('LEVEL_SELECT')}
+              onExit={() => navigate('LEVEL_SELECT')}
               onAddMistake={addMistake}
           />;
       } else {
@@ -602,7 +612,7 @@ function App() {
                   setBattleResult({ status: 'LOSE' });
                   setAppState('RESULT');
               }}
-              onExit={() => setAppState('LEVEL_SELECT')}
+              onExit={() => navigate('LEVEL_SELECT')}
               onAddMistake={addMistake}
           />
       }
@@ -644,8 +654,8 @@ function App() {
                   {isWin && leaderboard.length > 0 && (
                       <div className="flex-1 overflow-y-auto bg-white border-2 border-black rounded-sm p-2 mb-4">
                           <h3 className="text-lg font-black uppercase border-b-2 border-black mb-2 flex items-center justify-center gap-2 font-mono">
-                              <Trophy size={16}/> 
-                              {battleMode === 'QUIZ' ? 'Leaderboard' : 'Fastest Times'}
+                              <Badge size={16}/> 
+                              {battleMode === 'QUIZ' ? 'Hall of Fame' : 'Fastest Records'}
                           </h3>
                           <table className="w-full text-left text-sm">
                               <thead>
@@ -678,16 +688,16 @@ function App() {
 
                   <div className="space-y-2 mt-auto">
                       {isWin && (
-                          <Button onClick={() => setAppState('LEVEL_SELECT')} variant="success" className="w-full text-lg py-2">
+                          <Button onClick={() => navigate('LEVEL_SELECT')} variant="success" className="w-full text-lg py-2">
                               Continue <ArrowRight/>
                           </Button>
                       )}
                       {!isWin && (
-                          <Button onClick={() => setAppState('BATTLE')} variant="primary" className="w-full text-lg py-2">
+                          <Button onClick={() => navigate('BATTLE')} variant="primary" className="w-full text-lg py-2">
                               Try Again <RefreshCcw/>
                           </Button>
                       )}
-                      <Button onClick={() => setAppState('LEVEL_SELECT')} variant="secondary" className="w-full py-2">
+                      <Button onClick={() => navigate('LEVEL_SELECT')} variant="secondary" className="w-full py-2">
                           Return to Map
                       </Button>
                   </div>

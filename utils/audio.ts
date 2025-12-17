@@ -1,3 +1,4 @@
+
 export const AudioEngine = {
   ctx: null as AudioContext | null,
   
@@ -31,31 +32,52 @@ export const AudioEngine = {
     }
   },
 
+  playSelect: function() {
+    this.init();
+    // High pitch blip
+    this.playTone(1200, 'square', 0.1, 0.05);
+  },
+
   playAttack: function() {
     this.init();
-    this.playTone(600, 'sine', 0.1, 0.2); 
-    setTimeout(() => this.playTone(800, 'sine', 0.1, 0.2), 50); 
-    setTimeout(() => this.playTone(1200, 'square', 0.05, 0.1), 100); 
+    // Tackle sound: swift noise
+    const osc = this.ctx!.createOscillator();
+    const gain = this.ctx!.createGain();
+    osc.type = 'sawtooth'; // Rougher sound for physical hit
+    osc.frequency.setValueAtTime(150, this.ctx!.currentTime);
+    osc.frequency.linearRampToValueAtTime(50, this.ctx!.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.2, this.ctx!.currentTime);
+    gain.gain.linearRampToValueAtTime(0, this.ctx!.currentTime + 0.1);
+    
+    osc.connect(gain);
+    gain.connect(this.ctx!.destination);
+    osc.start();
+    osc.stop(this.ctx!.currentTime + 0.1);
   },
 
   playDamage: function() {
     this.init();
-    this.playTone(100, 'sawtooth', 0.2, 0.4); 
-    setTimeout(() => this.playTone(80, 'sawtooth', 0.2, 0.4), 100);
+    // Crunch sound
+    this.playTone(100, 'square', 0.1, 0.2); 
+    setTimeout(() => this.playTone(80, 'square', 0.15, 0.2), 50);
   },
 
   playWin: function() {
     this.init();
-    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-      setTimeout(() => this.playTone(freq, 'triangle', 0.3, 0.2), i * 150);
+    // Classic victory arpeggio
+    const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+    const timing = [0, 0.15, 0.3, 0.45, 0.6, 0.75];
+    
+    notes.forEach((freq, i) => {
+      setTimeout(() => this.playTone(freq, 'square', 0.15, 0.1), timing[i] * 1000);
     });
   },
 
   playFail: function() {
     this.init();
-    this.playTone(300, 'sawtooth', 0.4, 0.3);
-    setTimeout(() => this.playTone(250, 'sawtooth', 0.4, 0.3), 300);
-    setTimeout(() => this.playTone(200, 'sawtooth', 0.6, 0.3), 600);
+    // Descending slide
+    this.playTone(300, 'sawtooth', 0.4, 0.2);
+    setTimeout(() => this.playTone(250, 'sawtooth', 0.4, 0.2), 200);
   },
 
   speak: function(text: string) {

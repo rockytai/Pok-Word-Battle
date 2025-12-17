@@ -28,8 +28,8 @@ interface Card {
 }
 
 const NameTag = ({ name }: { name: string }) => (
-    <div className="mb-0.5 text-center pointer-events-none">
-        <span className="text-white font-black text-sm md:text-xl tracking-wide roblox-text-shadow leading-none filter drop-shadow-md truncate max-w-[80px] md:max-w-full block">
+    <div className="mb-1 pointer-events-none bg-white/90 border-2 border-black px-1 rounded-sm shadow-md inline-block max-w-full">
+        <span className="text-black font-black text-xs tracking-wide leading-none uppercase font-mono truncate block">
             {name}
         </span>
     </div>
@@ -54,7 +54,6 @@ const SinglePlayerMatch: React.FC<SinglePlayerMatchProps> = ({ level, currentPla
     const [hp, setHp] = useState(100);
     const [enemyHp, setEnemyHp] = useState(enemyMaxHp);
     const [mistakes, setMistakes] = useState(0);
-    const [matchesFound, setMatchesFound] = useState(0);
     
     // Animations
     const [message, setMessage] = useState("");
@@ -125,26 +124,32 @@ const SinglePlayerMatch: React.FC<SinglePlayerMatchProps> = ({ level, currentPla
             (c.id === c1.id || c.id === c2.id) ? { ...c, isMatched: true } : c
         ));
 
-        setMatchesFound(prev => {
-            const newCount = prev + 1;
-            const dmg = enemyMaxHp / totalPairs;
-            setEnemyHp(Math.max(0, enemyMaxHp - (newCount * dmg)));
-            
-            if (newCount === totalPairs) {
-                 stopTimer();
-                 setAnim('win');
-                 setMessage("VICTORY!");
-                 setTimeout(() => {
-                     AudioEngine.playWin();
-                     // Pass 0 score, only time matters
-                     onWin(mistakes, currentTime);
-                 }, 1000);
-            } else {
-                setAnim('attack');
-                setTimeout(() => setAnim(null), 300);
-            }
-            return newCount;
+        // Use functional state to check win condition immediately
+        setEnemyHp(prev => {
+             const dmg = enemyMaxHp / totalPairs;
+             const newHp = Math.max(0, prev - dmg);
+             // Check if all matched
+             // We can check by counting matched cards in state update, but here we can infer from HP or track matches separately.
+             // Better to track matches separately to be precise.
+             return newHp;
         });
+
+        // We can't rely on enemyHp being updated instantly for the win check, so lets count matched pairs
+        const matchedCount = cards.filter(c => c.isMatched).length + 2; // +2 for current pair
+        
+        if (matchedCount >= cards.length) {
+             stopTimer();
+             setAnim('win');
+             setMessage("VICTORY!");
+             setTimeout(() => {
+                 AudioEngine.playWin();
+                 // Pass 0 score, only time matters
+                 onWin(mistakes, currentTime);
+             }, 1000);
+        } else {
+            setAnim('attack');
+            setTimeout(() => setAnim(null), 300);
+        }
     };
 
     const handleMismatch = (c1: Card, c2: Card) => {
@@ -166,7 +171,7 @@ const SinglePlayerMatch: React.FC<SinglePlayerMatchProps> = ({ level, currentPla
             return newHp;
         });
         
-        setMessage("WRONG!");
+        setMessage("MISS!");
         setAnim('damage');
         setShake(true);
 
@@ -181,78 +186,60 @@ const SinglePlayerMatch: React.FC<SinglePlayerMatchProps> = ({ level, currentPla
     };
 
     return (
-        <div className={`h-[100dvh] bg-sky-300 flex flex-col overflow-hidden select-none ${shake ? 'animate-shake' : ''}`}>
+        <div className={`h-[100dvh] flex flex-col overflow-hidden select-none ${shake ? 'animate-shake' : ''} bg-gray-800`}>
              {/* Top Bar */}
-             <div className="bg-gray-900 border-b-4 border-black text-white p-1 px-2 flex justify-between items-center z-10 shadow-lg shrink-0 h-16 md:h-20">
+             <div className="bg-white border-b-4 border-black text-black p-2 flex justify-between items-center z-10 shrink-0">
                   <div className="flex items-center gap-2">
-                      <Button variant="secondary" onClick={onExit} className="px-2 py-1 text-xs mb-0 h-8 md:h-10"><ArrowLeft size={20}/></Button>
-                      <div className="font-bold text-yellow-400 flex items-center gap-2 text-lg md:text-2xl font-mono"><Trophy size={24}/> {level}</div>
+                      <Button variant="secondary" onClick={onExit} className="px-2 py-1 text-xs mb-0 h-8"><ArrowLeft size={16}/></Button>
+                      <span className="font-bold font-mono">LVL {level}</span>
                   </div>
                   
-                  {/* Time Display (Main Focus) */}
-                  <div className="flex flex-col items-center flex-1">
-                      <div className="bg-black/50 px-6 py-1 rounded border-2 border-white/20 text-white font-black font-mono text-4xl md:text-5xl tracking-widest relative">
-                          {formatTime(currentTime)}
-                      </div>
-                      {bestTimeMs > 0 ? (
-                        <div className="text-xs md:text-sm text-green-400 font-bold mt-1 tracking-wider uppercase leading-none bg-black/40 px-2 py-0.5 rounded">
-                            Record: {formatTime(bestTimeMs)}
-                        </div>
-                      ) : (
-                        <div className="text-xs md:text-sm text-gray-400 font-bold mt-1 tracking-wider uppercase">
-                            No Record
-                        </div>
-                      )}
+                  <div className="flex flex-col items-center">
+                      <div className="font-mono text-xl font-bold">{formatTime(currentTime)}</div>
+                      {bestTimeMs > 0 && <div className="text-xs text-gray-500 font-mono">Best: {formatTime(bestTimeMs)}</div>}
                   </div>
 
                   <div className="flex gap-1">
                       {[1,2,3].map(h => (
-                          <div key={h} className="transform hover:scale-110 transition-transform">
-                             <Heart size={24} className={h <= (3 - mistakes) ? "text-red-500 fill-red-500 drop-shadow-md" : "text-gray-700 fill-gray-700"} />
-                          </div>
+                          <Heart key={h} size={20} className={h <= (3 - mistakes) ? "text-red-500 fill-red-500" : "text-gray-300"} />
                       ))}
                   </div>
               </div>
 
-              {/* Battle Arena (Compact Header) */}
-              <div className={`relative flex items-center justify-between px-2 md:px-6 py-1 ${world.bgPattern} shrink-0 border-b-8 border-black h-20 md:h-28`}>
-                   
-                   {/* Message Toast */}
+              {/* Battle Header (Visuals) */}
+              <div className={`relative flex items-center justify-between px-2 py-2 ${world.bgPattern} shrink-0 border-b-4 border-black h-24`}>
+                  
                   {message && (
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black text-yellow-400 px-6 py-2 border-4 border-white font-bold animate-bounce z-40 whitespace-nowrap text-xl roblox-shadow font-mono">
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white border-4 border-black text-black px-4 py-2 font-bold animate-bounce z-40 whitespace-nowrap font-mono">
                           {message}
                       </div>
                   )}
 
                   {/* PLAYER */}
-                  <div className={`flex items-center gap-2 transition-transform duration-100 ${anim === 'attack' ? 'translate-x-4 rotate-3' : ''} ${anim === 'damage' ? '-translate-x-2 opacity-80' : ''}`}>
-                       <PlayerAvatar avatar={currentPlayer.avatar} size="sm" className="border-2 border-black shadow-lg bg-white hidden sm:block w-12 h-12 md:w-20 md:h-20" />
-                       <div className="flex flex-col">
-                           <NameTag name={currentPlayer.name} />
-                           <div className="w-20 md:w-32">
-                               <ProgressBar current={hp} max={100} color="bg-green-500" />
-                           </div>
+                  <div className={`flex flex-col items-start w-1/3 transition-transform duration-100 ${anim === 'attack' ? 'translate-x-2' : ''} ${anim === 'damage' ? '-translate-x-1 opacity-50' : ''}`}>
+                       <NameTag name={currentPlayer.name} />
+                       <ProgressBar current={hp} max={100} color="bg-green-500" />
+                       <div className="mt-1">
+                          <PlayerAvatar avatar={currentPlayer.avatar} size="sm" className="border-none bg-transparent shadow-none" />
                        </div>
                   </div>
 
                   {/* VS */}
-                  <div className="font-black text-white text-lg md:text-3xl opacity-50">VS</div>
+                  <div className="font-black text-white text-xl opacity-50 italic">VS</div>
 
                   {/* ENEMY */}
-                  <div className={`flex items-center gap-2 transition-transform duration-100 ${anim === 'attack' ? '-translate-x-2 brightness-150' : ''} ${anim === 'win' ? 'scale-0 rotate-180 opacity-0' : ''}`}>
-                      <div className="flex flex-col items-end">
-                          <NameTag name={world.enemy} />
-                          <div className="w-20 md:w-32">
-                              <ProgressBar current={enemyHp} max={enemyMaxHp} color="bg-red-500" reverse />
-                          </div>
+                  <div className={`flex flex-col items-end w-1/3 transition-transform duration-100 ${anim === 'attack' ? '-translate-x-1 brightness-150' : ''} ${anim === 'win' ? 'scale-0' : ''}`}>
+                      <NameTag name={world.enemy} />
+                      <ProgressBar current={enemyHp} max={world.hp} color="bg-red-500" reverse />
+                      <div className="mt-1">
+                          <PlayerAvatar avatar={world.img} size="sm" className="border-none bg-transparent shadow-none" />
                       </div>
-                      <PlayerAvatar avatar={world.img} size="sm" className="border-2 border-black shadow-lg bg-white hidden sm:block w-12 h-12 md:w-20 md:h-20" />
                   </div>
               </div>
 
               {/* Game Grid */}
-              <div className="flex-1 bg-gray-200 p-2 md:p-4 overflow-hidden flex flex-col">
-                  <div className="grid grid-cols-3 gap-2 md:gap-4 w-full h-full max-w-7xl mx-auto">
+              <div className="flex-1 bg-gray-200 p-2 overflow-hidden flex flex-col">
+                  <div className="grid grid-cols-3 gap-2 w-full h-full max-w-4xl mx-auto">
                       {cards.map(card => {
                           const isSelected = selectedCardId === card.id;
                           const isError = errorCardIds.includes(card.id);
@@ -263,22 +250,21 @@ const SinglePlayerMatch: React.FC<SinglePlayerMatchProps> = ({ level, currentPla
                                 onClick={() => handleCardClick(card)}
                                 disabled={card.isMatched}
                                 className={`
-                                    relative rounded-sm border-b-4 md:border-b-8 
-                                    text-2xl sm:text-4xl md:text-6xl lg:text-7xl 
-                                    font-bold roblox-shadow transition-all duration-150 transform flex items-center justify-center p-1 md:p-2 leading-tight break-words h-full w-full
+                                    relative rounded-sm border-b-4 border-r-4 
+                                    text-xl md:text-3xl lg:text-4xl 
+                                    font-bold transition-all duration-100 transform flex items-center justify-center p-1 leading-tight break-words h-full w-full
+                                    font-mono uppercase
                                     ${card.isMatched 
                                         ? 'opacity-0 pointer-events-none' 
                                         : isError
                                             ? 'bg-red-500 border-red-900 text-white animate-shake'
                                             : isSelected 
                                                 ? 'bg-yellow-300 border-yellow-600 text-black -translate-y-1' 
-                                                : 'bg-sky-100 border-black text-black hover:bg-sky-200 active:translate-y-1 active:border-b-4 active:shadow-none'
+                                                : 'bg-white border-gray-400 text-black hover:bg-gray-100 active:border-b-0 active:border-r-0 active:translate-y-1'
                                     }
                                 `}
                             >
-                                <span className={`roblox-text-shadow-none text-center block w-full`}>
-                                    {card.content}
-                                </span>
+                                <span className="block w-full">{card.content}</span>
                             </button>
                           );
                       })}

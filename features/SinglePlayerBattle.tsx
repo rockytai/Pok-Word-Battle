@@ -25,9 +25,9 @@ const OPTION_THEMES = [
     { bg: "bg-yellow-400", hover: "hover:bg-yellow-300", border: "border-black", text: "text-black" },
 ];
 
-const NameTag = ({ name }: { name: string }) => (
-    <div className="mb-1 text-center pointer-events-none">
-        <span className="text-white font-black text-sm md:text-xl tracking-wide roblox-text-shadow leading-none filter drop-shadow-md bg-black/30 px-2 rounded-sm">
+const NameTag = ({ name, align = 'left' }: { name: string, align?: 'left' | 'right' }) => (
+    <div className={`mb-1 pointer-events-none bg-white/90 border-2 border-black px-2 rounded-sm shadow-md inline-block`}>
+        <span className="text-black font-black text-xs md:text-sm tracking-wide leading-none uppercase font-mono">
             {name}
         </span>
     </div>
@@ -108,12 +108,12 @@ const SinglePlayerBattle: React.FC<SinglePlayerBattleProps> = ({ level, currentP
             }, 300);
 
             if (newEnemyHp <= 0) {
-                setBattleState(prev => ({ ...prev, anim: 'win', message: "BOSS DEFEATED!" }));
+                setBattleState(prev => ({ ...prev, anim: 'win', message: "DEFEATED!" }));
                 setTimeout(() => {
                     AudioEngine.playWin();
                     // Pass score to onWin
                     onWin(battleState.mistakes, battleState.score + points); 
-                }, 1000);
+                }, 1500);
             } else {
                 setTimeout(() => {
                     setBattleState(prev => ({ ...prev, currentIndex: prev.currentIndex + 1, message: "" }));
@@ -131,7 +131,7 @@ const SinglePlayerBattle: React.FC<SinglePlayerBattleProps> = ({ level, currentP
                 ...prev,
                 hp: newHp,
                 mistakes: prev.mistakes + 1,
-                message: `WRONG!`,
+                message: `MISSED!`,
                 anim: 'damage',
                 shake: true,
                 combo: 0 // Reset Combo
@@ -144,7 +144,7 @@ const SinglePlayerBattle: React.FC<SinglePlayerBattleProps> = ({ level, currentP
                     onLose();
                 } else {
                     setOptions(generateOptions(currentWord));
-                    questionStartTime.current = Date.now(); // Reset timer for re-attempt (though typically we move on or retry level, re-shuffling options gives another chance but ruins score usually)
+                    questionStartTime.current = Date.now(); // Reset timer for re-attempt
                     setBattleState(prev => ({ ...prev, message: "" }));
                 }
             }, 1000);
@@ -154,113 +154,87 @@ const SinglePlayerBattle: React.FC<SinglePlayerBattleProps> = ({ level, currentP
     if (!currentWord) return <div>Loading...</div>;
 
     return (
-          <div className={`h-[100dvh] bg-sky-300 flex flex-col overflow-hidden select-none ${battleState.shake ? 'animate-shake' : ''}`}>
-              {/* Top Bar - Compact */}
-              <div className="bg-gray-900 border-b-4 border-black text-white p-1 flex justify-between items-center z-10 shadow-lg shrink-0 h-16 md:h-20">
-                  <div className="flex items-center gap-2">
-                      <Button variant="secondary" onClick={onExit} className="px-2 py-1 text-xs mb-0 h-8 md:h-10"><ArrowLeft size={20}/></Button>
-                      <div className="font-bold text-yellow-400 flex items-center gap-2 text-lg md:text-2xl font-mono"><Trophy size={24}/> LVL {level}</div>
-                  </div>
-                  
-                  {/* Score Display */}
-                  <div className="flex-1 text-center flex flex-col items-center">
-                     <div className="inline-block bg-black/50 px-6 py-1 rounded border-2 border-white/20 text-yellow-300 font-black font-mono text-3xl md:text-4xl tracking-widest relative">
-                        {battleState.score.toLocaleString()}
-                        {battleState.addedScore > 0 && (
-                            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center animate-[moveUp_0.8s_ease-out_forwards] pointer-events-none z-50">
-                                <span className="text-green-400 text-xl font-black roblox-text-shadow">+{battleState.addedScore}</span>
-                                {battleState.addedBonus > 500 && <span className="text-yellow-300 text-xs font-bold roblox-text-shadow">SPEED BONUS!</span>}
-                            </div>
-                        )}
-                     </div>
-                     {highScore > 0 && (
-                        <div className="text-xs md:text-sm text-gray-300 font-bold -mt-0.5 tracking-wider uppercase">
-                            High: {highScore.toLocaleString()}
-                        </div>
-                     )}
-                  </div>
+          <div className={`h-[100dvh] flex flex-col overflow-hidden select-none bg-gray-800`}>
+              {/* Header/HUD */}
+              <div className="bg-white border-b-4 border-black p-2 flex justify-between items-center z-20 shrink-0">
+                   <div className="flex items-center gap-2">
+                       <Button variant="secondary" onClick={onExit} className="px-2 py-1 text-xs mb-0 h-8"><ArrowLeft size={16}/></Button>
+                       <span className="font-bold font-mono">LVL {level}</span>
+                   </div>
+                   
+                   <div className="flex flex-col items-center">
+                        <span className="font-mono text-xs text-gray-500 font-bold uppercase">Score</span>
+                        <span className="font-mono text-xl font-bold">{battleState.score.toLocaleString()}</span>
+                   </div>
 
-                  <div className="flex gap-1 pr-2">
+                   <div className="flex gap-1">
                       {[1,2,3].map(h => (
-                          <div key={h} className="transform hover:scale-110 transition-transform">
-                             <Heart size={24} className={h <= (3 - battleState.mistakes) ? "text-red-500 fill-red-500 drop-shadow-md" : "text-gray-700 fill-gray-700"} />
-                          </div>
+                          <Heart key={h} size={20} className={h <= (3 - battleState.mistakes) ? "text-red-500 fill-red-500" : "text-gray-300"} />
                       ))}
-                  </div>
+                   </div>
               </div>
 
-              {/* Battle Arena - Smaller visual area (approx 40% height minus header) */}
-              <div className={`flex-1 relative flex flex-col justify-end pb-2 px-4 ${world.bgPattern} overflow-hidden`}>
+              {/* Battle Arena */}
+              <div className={`flex-1 relative flex flex-col justify-between p-4 ${world.bgPattern} overflow-hidden`}>
                   
-                  {/* Floor */}
-                  <div className="absolute bottom-0 left-0 right-0 h-8 bg-green-700 border-t-8 border-green-900 opacity-80"></div>
-
                   {/* Message Toast */}
                   {battleState.message && (
-                      <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-red-600 text-white px-6 py-2 border-4 border-black font-black animate-bounce z-40 whitespace-nowrap text-3xl roblox-shadow font-mono rotate-[-5deg]">
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white text-black px-4 py-2 border-4 border-black font-black animate-bounce z-40 whitespace-nowrap text-xl font-mono shadow-xl">
                           {battleState.message}
                       </div>
                   )}
 
-                  {/* Combo Indicator */}
-                  {battleState.combo > 1 && (
-                      <div className="absolute top-20 left-10 z-50 animate-bounce">
-                          <div className="text-4xl md:text-6xl font-black text-yellow-400 roblox-text-shadow rotate-12 border-4 border-black bg-red-500 px-4 py-2 rounded-sm transform skew-x-12">
-                              x{battleState.combo} COMBO!
-                          </div>
+                   {/* Enemy Area (Top Right) */}
+                  <div className={`flex flex-col items-end self-end w-3/4 max-w-sm transition-transform duration-200 
+                        ${battleState.anim === 'attack' ? 'animate-shake brightness-200 grayscale contrast-200' : ''} 
+                        ${battleState.anim === 'damage' ? '-translate-x-10 translate-y-10 scale-110 z-30' : ''}
+                        ${battleState.anim === 'win' ? 'scale-0 opacity-0' : ''}`}>
+                      <div className="flex flex-col items-end mb-2 w-full">
+                           <NameTag name={world.enemy} align="right" />
+                           <ProgressBar current={battleState.enemyHp} max={enemyMaxHP} color="bg-red-500" />
                       </div>
-                  )}
+                      <div className={`mr-4 ${battleState.anim === 'attack' ? 'animate-pulse' : ''}`}>
+                           <PlayerAvatar avatar={world.img} size="md" className="border-none bg-transparent shadow-none" />
+                      </div>
+                  </div>
 
-                  <div className="flex justify-between items-end w-full max-w-5xl mx-auto z-20 mb-2">
-                      {/* PLAYER - Attack Animation moves far right */}
-                      <div className={`flex flex-col items-center transition-transform duration-200 ease-out ${battleState.anim === 'attack' ? 'translate-x-32 md:translate-x-64 rotate-12 scale-110 z-30' : ''} ${battleState.anim === 'damage' ? '-translate-x-4 opacity-80 grayscale' : ''}`}>
-                           <NameTag name={currentPlayer.name} />
-                           <div className="mb-1 w-24 md:w-32">
-                               <ProgressBar current={battleState.hp} max={100} color="bg-green-500" />
-                           </div>
-                           <PlayerAvatar avatar={currentPlayer.avatar} size="md" className="border-4 border-black shadow-2xl bg-white" />
-                      </div>
-
-                      {/* ENEMY - Hit/Attack Animation */}
-                      <div className={`flex flex-col items-center transition-transform duration-200 ease-out 
-                        ${battleState.anim === 'attack' ? 'translate-x-4 brightness-200 saturate-0' : ''} 
-                        ${battleState.anim === 'damage' ? '-translate-x-32 md:-translate-x-64 scale-110 rotate-[-12deg] z-30' : ''} 
-                        ${battleState.anim === 'win' ? 'scale-0 rotate-180 opacity-0' : ''}`}>
-                          <NameTag name={world.enemy} />
-                          <div className="mb-1 w-24 md:w-32">
-                              <ProgressBar current={battleState.enemyHp} max={enemyMaxHP} color="bg-red-500" reverse />
-                          </div>
-                          <PlayerAvatar avatar={world.img} size="md" className="border-4 border-black shadow-2xl bg-white" />
-                      </div>
+                  {/* Player Area (Bottom Left) */}
+                  <div className={`flex flex-col items-start self-start w-3/4 max-w-sm transition-transform duration-100 mt-4 
+                        ${battleState.anim === 'attack' ? 'translate-x-20 -translate-y-20 scale-125 z-30' : ''} 
+                        ${battleState.anim === 'damage' ? 'animate-shake opacity-75 grayscale' : ''}`}>
+                       <div className="ml-4 mb-2">
+                           <PlayerAvatar avatar={currentPlayer.avatar} size="lg" className="border-none bg-transparent shadow-none" />
+                       </div>
+                       <div className="flex flex-col items-start w-full">
+                           <NameTag name={currentPlayer.name} align="left" />
+                           <ProgressBar current={battleState.hp} max={100} color="bg-green-500" />
+                       </div>
                   </div>
               </div>
 
-              {/* Controls Area - Enlarged to 60% Height */}
-              <div className="bg-gray-200 p-2 border-t-8 border-black flex flex-col justify-end h-[60%]">
-                  <div className="flex flex-col items-center mb-2 shrink-0">
-                      <div className="flex items-center justify-center gap-4 w-full">
-                        <h2 className="text-7xl md:text-9xl font-black text-gray-900 text-center roblox-text-shadow font-mono text-white tracking-widest leading-none drop-shadow-xl truncate max-w-full px-2">
-                            {currentWord.word}
-                        </h2>
-                        <button onClick={() => AudioEngine.speak(currentWord.word)} className="bg-blue-600 text-white border-2 border-black p-2 rounded-sm roblox-shadow active:translate-y-1 active:shadow-none transition-all shrink-0">
-                            <Volume2 size={32}/>
-                        </button>
-                      </div>
+              {/* Text Box / Controls */}
+              <div className="bg-gray-100 p-2 border-t-4 border-black flex flex-col gap-2 z-20 pb-4">
+                  {/* Question Box */}
+                  <div className="bg-white border-4 border-black rounded-sm p-3 mb-1 shadow-md flex justify-between items-center">
+                      <h2 className="text-3xl md:text-5xl font-bold font-mono text-gray-800 tracking-wider">
+                          {currentWord.word}
+                      </h2>
+                      <button onClick={() => AudioEngine.speak(currentWord.word)} className="bg-gray-200 p-2 rounded-sm border-2 border-black hover:bg-gray-300">
+                          <Volume2 size={24}/>
+                      </button>
                   </div>
-                  {/* Expanded Grid to w-full */}
-                  <div className="grid grid-cols-2 gap-2 w-full flex-1 mb-1 px-1">
-                      {options.map((opt, i) => {
-                          const theme = OPTION_THEMES[i % 4];
-                          return (
-                              <button 
-                                  key={i} 
-                                  onClick={() => handleAnswer(opt)} 
-                                  className={`${theme.bg} ${theme.hover} ${theme.text} ${theme.border} border-b-8 rounded-sm text-4xl md:text-6xl font-bold roblox-shadow active:border-b-2 active:translate-y-2 active:shadow-none transition-all flex items-center justify-center p-2 leading-none h-full w-full break-words text-center`}
-                              >
-                                  {opt.meaning}
-                              </button>
-                          );
-                      })}
+                  
+                  {/* Options Grid */}
+                  <div className="grid grid-cols-2 gap-2">
+                      {options.map((opt, i) => (
+                          <button 
+                              key={i} 
+                              onClick={() => handleAnswer(opt)} 
+                              className="bg-white hover:bg-gray-100 border-2 border-gray-400 border-b-4 hover:border-gray-600 rounded-sm py-3 text-lg md:text-xl font-bold text-left px-4 font-mono active:translate-y-1 active:border-b-2 transition-all uppercase truncate"
+                          >
+                              {opt.meaning}
+                          </button>
+                      ))}
                   </div>
               </div>
           </div>

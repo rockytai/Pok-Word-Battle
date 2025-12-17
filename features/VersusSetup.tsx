@@ -29,7 +29,7 @@ const VersusSetup: React.FC<VersusSetupProps> = ({ currentPlayer, onStart, onBac
     useEffect(() => {
         if (opponentType === 'CPU') {
             setP2Name("Computer");
-            setP2Avatar("robot");
+            setP2Avatar("mewtwo"); // CPU avatar
         } else {
             setP2Name("Player 2");
             setP2Avatar(avatars[1]);
@@ -84,17 +84,17 @@ const VersusSetup: React.FC<VersusSetupProps> = ({ currentPlayer, onStart, onBac
     );
 
     return (
-        <div className="h-[100dvh] bg-indigo-600 flex items-center justify-center p-2">
-            <Card className="max-w-xl w-full p-4 bg-white overflow-y-auto max-h-[95vh] flex flex-col">
+        <div className="h-[100dvh] bg-indigo-900 flex items-center justify-center p-2">
+            <Card className="max-w-xl w-full p-4 bg-white overflow-y-auto max-h-[95vh] flex flex-col border-4 border-black">
                 <div className="flex justify-between items-center mb-2">
                     <Button variant="secondary" onClick={onBack} className="py-2 px-3"><ArrowLeft size={20}/></Button>
-                    <h2 className="text-xl font-black uppercase tracking-widest">Setup</h2>
+                    <h2 className="text-2xl font-black uppercase tracking-widest font-mono">VS Setup</h2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 mb-4">
                     {/* Opponent Select */}
                     <div>
-                        <label className="block font-bold text-gray-700 text-xs mb-1 uppercase">Opponent</label>
+                        <label className="block font-bold text-gray-700 text-xs mb-1 uppercase font-mono">Opponent</label>
                         <div className="flex gap-1">
                             <button onClick={() => setOpponentType('HUMAN')} className={`flex-1 py-2 rounded-sm border-2 font-bold text-sm ${opponentType === 'HUMAN' ? 'bg-yellow-400 border-black' : 'bg-gray-100 border-gray-300'}`}><Users size={16} className="mx-auto"/>Human</button>
                             <button onClick={() => setOpponentType('CPU')} className={`flex-1 py-2 rounded-sm border-2 font-bold text-sm ${opponentType === 'CPU' ? 'bg-blue-400 border-black text-white' : 'bg-gray-100 border-gray-300'}`}><Sword size={16} className="mx-auto"/>CPU</button>
@@ -103,36 +103,36 @@ const VersusSetup: React.FC<VersusSetupProps> = ({ currentPlayer, onStart, onBac
 
                     {/* Mode Select */}
                     <div>
-                        <label className="block font-bold text-gray-700 text-xs mb-1 uppercase">Game Mode</label>
+                        <label className="block font-bold text-gray-700 text-xs mb-1 uppercase font-mono">Game Mode</label>
                         <div className="flex gap-1">
-                            <button onClick={() => setGameMode('RACE_TO_10')} className={`flex-1 py-2 rounded-sm border-2 font-bold text-sm ${gameMode === 'RACE_TO_10' ? 'bg-green-500 border-black text-white' : 'bg-gray-100 border-gray-300'}`}><Trophy size={16} className="mx-auto"/>10 Questions</button>
-                            <button onClick={() => setGameMode('TIME_ATTACK')} className={`flex-1 py-2 rounded-sm border-2 font-bold text-sm ${gameMode === 'TIME_ATTACK' ? 'bg-red-500 border-black text-white' : 'bg-gray-100 border-gray-300'}`}><RefreshCcw size={16} className="mx-auto"/>60 Seconds</button>
+                            <button onClick={() => setGameMode('RACE_TO_10')} className={`flex-1 py-2 rounded-sm border-2 font-bold text-sm ${gameMode === 'RACE_TO_10' ? 'bg-green-500 border-black text-white' : 'bg-gray-100 border-gray-300'}`}><Trophy size={16} className="mx-auto"/>Race</button>
+                            <button onClick={() => setGameMode('TIME_ATTACK')} className={`flex-1 py-2 rounded-sm border-2 font-bold text-sm ${gameMode === 'TIME_ATTACK' ? 'bg-red-500 border-black text-white' : 'bg-gray-100 border-gray-300'}`}><RefreshCcw size={16} className="mx-auto"/>Time</button>
                         </div>
                     </div>
                 </div>
 
                 {/* Players Display */}
-                <div className="flex justify-between items-center mb-4 px-4 py-2 bg-gray-100 rounded-sm border-2 border-gray-200">
-                    <div className="text-center w-20">
+                <div className="flex justify-between items-center mb-4 px-4 py-2 bg-gray-100 rounded-sm border-2 border-gray-300">
+                    <div className="text-center w-24">
                         <PlayerAvatar avatar={currentPlayer.avatar} size="sm" className="mx-auto mb-1" />
-                        <div className="font-bold truncate text-xs">{currentPlayer.name}</div>
+                        <div className="font-bold truncate text-xs font-mono">{currentPlayer.name}</div>
                     </div>
-                    <div className="text-xl font-black text-red-500 italic">VS</div>
-                    <div className="text-center w-20">
+                    <div className="text-2xl font-black text-red-600 italic font-mono">VS</div>
+                    <div className="text-center w-24">
                         <PlayerAvatar avatar={p2Avatar} size="sm" className="mx-auto mb-1" />
-                        <div className="font-bold truncate text-xs">{p2Name}</div>
+                        <div className="font-bold truncate text-xs font-mono">{p2Name}</div>
                     </div>
                 </div>
 
                 {/* Level Range Select */}
                 <div className="flex-1 overflow-y-auto mb-4">
-                    <label className="block font-bold text-gray-700 text-xs mb-1 uppercase">Select Question Range</label>
+                    <label className="block font-bold text-gray-700 text-xs mb-1 uppercase font-mono">Select Question Range</label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        <LevelBtn range="1-10" label="Level 1 - 10" />
-                        <LevelBtn range="11-20" label="Level 11 - 20" />
-                        <LevelBtn range="21-30" label="Level 21 - 30" />
-                        <LevelBtn range="31-40" label="Level 31 - 40" />
-                        <LevelBtn range="41-50" label="Level 41 - 50" />
+                        <LevelBtn range="1-10" label="Lvl 1 - 10" />
+                        <LevelBtn range="11-20" label="Lvl 11 - 20" />
+                        <LevelBtn range="21-30" label="Lvl 21 - 30" />
+                        <LevelBtn range="31-40" label="Lvl 31 - 40" />
+                        <LevelBtn range="41-50" label="Lvl 41 - 50" />
                         <LevelBtn range="ALL" label="All (1-50)" />
                         <LevelBtn range="MANUAL" label="Custom" />
                     </div>
@@ -144,7 +144,7 @@ const VersusSetup: React.FC<VersusSetupProps> = ({ currentPlayer, onStart, onBac
                                 type="number" min="1" max="50" 
                                 value={manualLvl} 
                                 onChange={e => setManualLvl(Math.min(50, Math.max(1, parseInt(e.target.value) || 1)))}
-                                className="w-16 p-1 border-2 border-black rounded-sm text-center font-bold"
+                                className="w-16 p-1 border-2 border-black rounded-sm text-center font-bold font-mono"
                             />
                         </div>
                     )}
@@ -152,7 +152,7 @@ const VersusSetup: React.FC<VersusSetupProps> = ({ currentPlayer, onStart, onBac
 
                 {opponentType === 'CPU' && (
                      <div className="mb-4">
-                        <label className="block font-bold text-gray-700 text-xs mb-1 uppercase">CPU Difficulty</label>
+                        <label className="block font-bold text-gray-700 text-xs mb-1 uppercase font-mono">CPU Difficulty</label>
                         <div className="flex gap-2">
                             {['EASY', 'MEDIUM', 'HARD'].map(d => (
                                 <button key={d} onClick={() => setAiDifficulty(d as any)} className={`flex-1 py-1 text-xs font-bold border-2 rounded-sm ${aiDifficulty === d ? 'bg-purple-500 text-white border-black' : 'bg-gray-100'}`}>{d}</button>
@@ -162,7 +162,7 @@ const VersusSetup: React.FC<VersusSetupProps> = ({ currentPlayer, onStart, onBac
                 )}
 
                 <Button onClick={handleStart} variant="danger" className="w-full py-3 text-xl roblox-shadow">
-                    START!
+                    BATTLE START!
                 </Button>
             </Card>
         </div>
